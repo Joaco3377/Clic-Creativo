@@ -415,7 +415,7 @@ function Hero({ go }) {
     }}>
       {mobile ? (
         /* en celular el logo va arriba del texto, más chico, para que no tape nada */
-        <div style={{ marginBottom: 26, opacity: on ? 1 : 0, transition: "opacity .8s ease .1s", perspective: "800px", alignSelf: "flex-start" }}>
+        <div style={{ marginBottom: 26, opacity: on ? 1 : 0, transition: "opacity .8s ease .1s", perspective: "800px", alignSelf: "center" }}>
           <div className="tilt3d">
             <LogoClic size={150} split={0} colorL="#123C4D" colorR="#F0743A" />
           </div>
