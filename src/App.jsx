@@ -278,7 +278,7 @@ function Header({ route, go }) {
   }, []);
   const dark = solid || route === "servicios" || route === "nosotros" || route === "clientes";
   const items = [
-    { label: "Nosotros", to: "nosotros" },
+    { label: "Nosotras", to: "nosotros" },
     { label: "Servicios", to: "servicios" },
     { label: "Clientes", to: "clientes" },
     { label: "Contacto", to: "home", hash: "contacto" },
