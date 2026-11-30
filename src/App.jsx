@@ -910,11 +910,11 @@ const CLIENT_INFO = {
 };
 // Agrandar logos que se ven chicos (1 = tamaño normal, 2 = el doble)
 const LOGO_ZOOM = {
-  "Andalué": 1.6,
-  "Plug & Play": 1.8,
-  "Wabi Sabi": 2,
-  "Quintana House": 1.8,
-  "Sumar Ingeniería": 2.2,
+  "Andalué": 1.3,
+  "Plug & Play": 1.3,
+  "Wabi Sabi": 2.3,
+  "Quintana House": 1.3,
+  "Sumar Ingeniería": 1.3,
 };
 
 // Fondo especial para logos blancos
