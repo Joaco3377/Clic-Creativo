@@ -1098,7 +1098,7 @@ function NosotrosFundadoras() {
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div style={{ textAlign: "center" }}>
           <RevealTitle color="#123C4D" eyebrowText="las fundadoras" eyebrowColor="#F0743A">
-            Las que hacen que todo conecte
+            Nosotras
           </RevealTitle>
         </div>
 
