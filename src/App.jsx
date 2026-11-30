@@ -351,7 +351,7 @@ function Hero({ go }) {
         </h1>
         <p style={{ fontSize: "clamp(16px,2.2vw,21px)", lineHeight: 1.55, maxWidth: 560, marginTop: 30, color: "#123C4D", ...step(0.38) }}>
           Conectamos marcas con personas a través de ideas creativas ejecutadas con
-          precisión profesional — en redes, contenido, campañas y producción audiovisual.
+          precisión profesional en redes, contenido, campañas y producción audiovisual.
         </p>
         <div style={{ display: "flex", gap: 16, marginTop: 40, flexWrap: "wrap", ...step(0.52) }}>
           <a href="#contacto" style={btnPrimary}>Impulsá tu marca</a>
