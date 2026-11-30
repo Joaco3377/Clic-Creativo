@@ -999,7 +999,7 @@ function NosotrosPage({ go }) {
         <div style={{ maxWidth: 1000, margin: "0 auto", position: "relative" }}>
           <p style={eyebrow("#F0743A")}>quiénes somos</p>
           <h1 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 800, fontSize: "clamp(38px,7vw,82px)", lineHeight: 1, letterSpacing: "-.03em", margin: 0, maxWidth: 860 }}>
-            Detrás de cada clic hay una estrategia
+            Detrás de cada clic hay estrategia
           </h1>
         </div>
       </section>
