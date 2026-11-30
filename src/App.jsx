@@ -426,7 +426,7 @@ function Concepto() {
         }}>
          Un clic es el momento en el que algo conecta. Nosotras logramos el clic entre el usuario y tu marca.
 
-Hacé que tu marca haga clic. Empezá haciendo  <span style={{ color: "#F0743A" }}>clic.</span>  con nosotras.
+Hacé que tu marca haga clic. Empezá haciendo  <span style={{ color: "#F0743A" }}>clic</span>  con nosotras.
         </p>
         <p style={{
           fontSize: 17, lineHeight: 1.65, marginTop: 28, opacity: seen ? .8 : 0, maxWidth: 640, margin: "28px auto 0",
