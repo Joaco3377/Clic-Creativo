@@ -149,7 +149,6 @@ const SERVICES = [
   { n: "05", t: "Análisis de experiencia", d: "Analizamos tu empresa desde la mirada real del cliente para detectar oportunidades de mejora. Evaluamos aspectos como atención, experiencia general, comunicación, presentación, servicio y detalles que impactan directamente en la percepción del consumidor. No solo mostramos qué mejorar, sino también cómo hacerlo y por qué puede ayudar al crecimiento de tu marca.", tone: "orange", img: "Sin imagen aún", kind: "none", src: "/analisis%20de%20experiencia.jpg" },
   { n: "06", t: "Cobertura de eventos", d: "Registramos eventos corporativos, empresariales y sociales a través de contenido dinámico y profesional. Capturamos los momentos más importantes para generar material de comunicación, difusión y posicionamiento de marca.", tone: "blue", img: "Cobertura de evento.PNG", kind: "photo", src: "/Cobertura%20de%20evento.PNG" },
   { n: "07", t: "Pauta publicitaria", d: "Realizamos la gestión y optimización de campañas publicitarias en Meta Ads (Facebook e Instagram), orientadas a aumentar el alcance, generar interacción y atraer potenciales clientes. Incluye configuración de campañas, segmentación de audiencias, monitoreo de resultados y optimización según el rendimiento.", tone: "beige", img: "Sin imagen aún", kind: "none", src: "/Pauta%20Publicitaria.webp" },
-  { n: "08", t: "Manual de marca", d: "Desarrollamos de manera integral el manual de identidad visual, estableciendo los lineamientos necesarios para garantizar una comunicación coherente y consistente de la marca. Incluye definición de identidad, paleta cromática, tipografías, usos del logotipo, criterios de aplicación en diferentes soportes y más.", tone: "orange", img: "MANUAL DE MARCA.png", kind: "photo", src: "/MANUAL%20DE%20MARCA.png" },
 ];
 
 const CLIENTS = [
@@ -246,7 +245,7 @@ function Intro({ onEnter }) {
 
 /* ===================== SITE (router simple) ===================== */
 function Site() {
-  const [route, setRoute] = useState("home"); // "home" | "servicios" | "nosotros" | "clientes"
+  const [route, setRoute] = useState("home"); // "home" | "servicios" | "nosotras" | "clientes"
   useEffect(() => { window.scrollTo(0, 0); }, [route]);
   return (
     <div style={{ animation: "fadeIn .6s ease both" }}>
@@ -263,7 +262,7 @@ function Site() {
         </>
       )}
       {route === "servicios" && <ServiciosPage go={setRoute} />}
-      {route === "nosotros" && <NosotrosPage go={setRoute} />}
+      {route === "nosotras" && <NosotrosPage go={setRoute} />}
       {route === "clientes" && <ClientesPage go={setRoute} />}
       <Footer go={setRoute} />
     </div>
