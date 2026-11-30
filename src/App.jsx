@@ -165,7 +165,7 @@ const CLIENTS = [
 const TESTIMONIALS = [
   { tag: "cobertura de evento", txt: "Chicas, ¿cómo andan? Quería agradecerles por el laburo que hicieron ayer, ¡me encantaron las fotos y los videos! Y gracias también por la buena onda y la predisposición.", who: "Cliente — Cobertura" },
   { tag: "gestión de redes", txt: "Se está re notando el laburo de todas, estamos teniendo muchísimas devoluciones positivas de la gente y eso es re lindo. Además se empezó a mover mucho y ya están saliendo presupuestos nuevos.", who: "Nani — Redes sociales" },
-  { tag: "creación de contenido", txt: "Bueno, chicas no quiero dejar de darles las gracias por el trabajazo que han hecho, estamos completamente satisfechos con el trabajo, la verdad súper recomendable!", who: "Álvaro" },
+  { tag: "creación de contenido", txt: "Bueno, chicas no quiero dejar de darles las gracias por el trabajazo que han hecho, estamos completamente satisfechos con el trabajo, la verdad súper recomendable!", who: "Álvaro- creación de contenido" },
 ];
 
 const STATS = [
