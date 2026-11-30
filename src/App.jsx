@@ -61,6 +61,23 @@ function ClickLogo({ size = 120, split = 0, colorL = "#123C4D", colorR = "#F0743
   );
 }
 
+// ---- Hook: true si la pantalla es de celular (se actualiza al girar/redimensionar) ----
+const MOBILE_Q = "(max-width: 760px)";
+function useIsMobile() {
+  const get = () => typeof window !== "undefined" && window.matchMedia(MOBILE_Q).matches;
+  const [m, setM] = useState(get);
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_Q);
+    const on = () => setM(mq.matches);
+    on();
+    mq.addEventListener ? mq.addEventListener("change", on) : mq.addListener(on);
+    return () => (mq.removeEventListener ? mq.removeEventListener("change", on) : mq.removeListener(on));
+  }, []);
+  return m;
+}
+// En pantallas táctiles el "hover" queda pegado al tocar; solo lo usamos con mouse
+const CAN_HOVER = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 // ---- Hook: revela un elemento cuando entra en viewport (una sola vez) ----
 function useInView(options = { threshold: 0.2 }) {
   const ref = useRef(null);
@@ -68,6 +85,7 @@ function useInView(options = { threshold: 0.2 }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (typeof IntersectionObserver === "undefined") { setSeen(true); return; }
     const obs = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setSeen(true); obs.disconnect(); }
     }, options);
@@ -246,7 +264,8 @@ function Intro({ onEnter }) {
 /* ===================== SITE (router simple) ===================== */
 function Site() {
   const [route, setRoute] = useState("home"); // "home" | "servicios" | "nosotros" | "clientes"
-  useEffect(() => { window.scrollTo(0, 0); }, [route]);
+  // al cambiar de página, saltar arriba al instante (sin el scroll animado largo)
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }, [route]);
   return (
     <div style={{ animation: "fadeIn .6s ease both" }}>
       <Header route={route} go={setRoute} />
@@ -271,12 +290,19 @@ function Site() {
 
 function Header({ route, go }) {
   const [solid, setSolid] = useState(false);
+  const [menu, setMenu] = useState(false);
   useEffect(() => {
     const on = () => setSolid(window.scrollY > 40);
-    window.addEventListener("scroll", on);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  const dark = solid || route === "servicios" || route === "nosotros" || route === "clientes";
+  // con el menú abierto no se scrollea la página de atrás
+  useEffect(() => {
+    document.body.style.overflow = menu ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menu]);
+  const dark = solid || menu || route === "servicios" || route === "nosotros" || route === "clientes";
   const items = [
     { label: "Nosotras", to: "nosotros" },
     { label: "Servicios", to: "servicios" },
@@ -284,6 +310,7 @@ function Header({ route, go }) {
     { label: "Contacto", to: "home", hash: "contacto" },
   ];
   const nav = (it) => {
+    setMenu(false);
     if (it.to === "servicios" || it.to === "nosotros" || it.to === "clientes") { go(it.to); return; }
     if (route !== "home") { go("home"); setTimeout(() => document.getElementById(it.hash)?.scrollIntoView({ behavior: "smooth" }), 60); }
     else document.getElementById(it.hash)?.scrollIntoView({ behavior: "smooth" });
@@ -296,7 +323,7 @@ function Header({ route, go }) {
       background: dark ? "rgba(18,60,77,.97)" : "transparent",
       transition: "background .3s",
     }}>
-      <div onClick={() => go("home")} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
+      <div onClick={() => { setMenu(false); go("home"); }} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", position: "relative", zIndex: 2 }}>
         <ClickLogo size={34} split={0} colorL={dark ? "#EDE5D8" : "#123C4D"} colorR="#F0743A" />
         <span style={{
           fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 18,
@@ -317,28 +344,90 @@ function Header({ route, go }) {
           );
         })}
       </nav>
+
+      {/* botón hamburguesa (solo celular) */}
+      <button
+        type="button"
+        className="nav-mobile-btn"
+        aria-label={menu ? "Cerrar menú" : "Abrir menú"}
+        aria-expanded={menu}
+        onClick={() => setMenu((v) => !v)}
+        style={{
+          display: "none", position: "relative", zIndex: 2,
+          width: 44, height: 44, marginRight: -8, border: "none", background: "transparent",
+          cursor: "pointer", padding: 0, alignItems: "center", justifyContent: "center",
+        }}
+      >
+        <span style={{ position: "relative", width: 24, height: 16, display: "block" }}>
+          {[0, 1, 2].map((n) => (
+            <span key={n} style={{
+              position: "absolute", left: 0, width: "100%", height: 2, borderRadius: 2,
+              background: dark ? "#EDE5D8" : "#123C4D",
+              top: menu ? 7 : n * 7,
+              opacity: menu && n === 1 ? 0 : 1,
+              transform: menu ? (n === 0 ? "rotate(45deg)" : n === 2 ? "rotate(-45deg)" : "none") : "none",
+              transition: "transform .3s ease, top .3s ease, opacity .2s ease, background .3s",
+            }} />
+          ))}
+        </span>
+      </button>
+
+      {/* menú desplegado (solo celular) */}
+      <div className="nav-mobile-panel" style={{
+        position: "fixed", inset: 0, zIndex: 1, background: "#123C4D",
+        display: "flex", flexDirection: "column", justifyContent: "center",
+        padding: "90px 28px 40px", gap: 6,
+        opacity: menu ? 1 : 0, visibility: menu ? "visible" : "hidden",
+        transition: "opacity .3s ease, visibility .3s",
+      }}>
+        {items.map((it, i) => {
+          const active = route === it.to && it.to !== "home";
+          return (
+            <button key={it.label} onClick={() => nav(it)} style={{
+              background: "none", border: "none", cursor: "pointer", textAlign: "left",
+              padding: "12px 0", fontFamily: "'Poppins',sans-serif", fontWeight: 800,
+              fontSize: 38, letterSpacing: "-.02em", color: active ? "#F0743A" : "#EDE5D8",
+              opacity: menu ? 1 : 0, transform: menu ? "none" : "translateY(14px)",
+              transition: `opacity .35s ease ${menu ? .08 + i * .05 : 0}s, transform .35s ease ${menu ? .08 + i * .05 : 0}s`,
+            }}>{it.label}</button>
+          );
+        })}
+        <a href={waLink("Hola Clic Creativo, quiero impulsar mi marca")} target="_blank" rel="noreferrer"
+          style={{ ...btnPrimary, marginTop: 30, alignSelf: "flex-start" }}>Escribinos por WhatsApp</a>
+      </div>
     </header>
   );
 }
 
 function Hero({ go }) {
   const [on, setOn] = useState(false);
+  const mobile = useIsMobile();
   useEffect(() => { const t = setTimeout(() => setOn(true), 100); return () => clearTimeout(t); }, []);
   const step = (d) => ({
     opacity: on ? 1 : 0, transform: on ? "none" : "translateY(24px)",
     transition: `opacity .7s ease ${d}s, transform .7s cubic-bezier(.22,1,.36,1) ${d}s`,
   });
   return (
-    <section style={{
+    <section className="hero" style={{
       minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center",
-      padding: "0 clamp(18px,6vw,90px)", background: "#EDE5D8", position: "relative", overflow: "hidden",
+      padding: mobile ? "100px 22px 60px" : "0 clamp(18px,6vw,90px)",
+      background: "#EDE5D8", position: "relative", overflow: "hidden",
     }}>
-      {/* marca de agua: logo gigante */}
-                  <div style={{ position: "absolute", right: "3%", top: "50%", transform: "translateY(-50%)", opacity: on ? .9 : 0, transition: "opacity 1.2s ease .4s", perspective: "1000px" }}>
-        <div className="tilt3d">
-          <LogoClic size={560} split={0} colorL="#123C4D" colorR="#F0743A" />
+      {mobile ? (
+        /* en celular el logo va arriba del texto, más chico, para que no tape nada */
+        <div style={{ marginBottom: 26, opacity: on ? 1 : 0, transition: "opacity .8s ease .1s", perspective: "800px", alignSelf: "flex-start" }}>
+          <div className="tilt3d">
+            <LogoClic size={150} split={0} colorL="#123C4D" colorR="#F0743A" />
+          </div>
         </div>
-      </div>
+      ) : (
+        /* marca de agua: logo gigante */
+        <div style={{ position: "absolute", right: "3%", top: "50%", transform: "translateY(-50%)", opacity: on ? .9 : 0, transition: "opacity 1.2s ease .4s", perspective: "1000px", pointerEvents: "none" }}>
+          <div className="tilt3d">
+            <LogoClic size={560} split={0} colorL="#123C4D" colorR="#F0743A" />
+          </div>
+        </div>
+      )}
       <div style={{ position: "relative", maxWidth: 1100 }}>
         <p style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 600, fontSize: 15, letterSpacing: ".22em", textTransform: "uppercase", color: "#F0743A", marginBottom: 20, ...step(0.1) }}>
           agencia de comunicación digital · san juan
@@ -353,8 +442,8 @@ function Hero({ go }) {
           Conectamos marcas con personas a través de ideas creativas ejecutadas con
           precisión profesional en redes, contenido, campañas y producción audiovisual.
         </p>
-        <div style={{ display: "flex", gap: 16, marginTop: 40, flexWrap: "wrap", ...step(0.52) }}>
-          <a href="#contacto" style={btnPrimary}>Impulsá tu marca</a>
+        <div className="hero-btns" style={{ display: "flex", gap: 16, marginTop: 40, flexWrap: "wrap", ...step(0.52) }}>
+          <a href="#contacto" onClick={(e) => { e.preventDefault(); document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" }); }} style={btnPrimary}>Impulsá tu marca</a>
           <button onClick={() => go("servicios")} style={{ ...btnGhost, cursor: "pointer" }}>Ver servicios</button>
         </div>
       </div>
@@ -367,9 +456,9 @@ function StatCard({ s, i }) {
   const display = s.suffix === "k" ? Math.round(val) + "k" : Math.round(val).toString();
   return (
     <div ref={ref} style={{
-      background: "#123C4D", borderRadius: 18, padding: "30px 26px",
+      background: "#123C4D", borderRadius: 18, padding: "clamp(20px,5vw,30px) clamp(16px,4.5vw,26px)", minWidth: 0,
     }}>
-      <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 800, fontSize: 42, color: "#F0743A", lineHeight: 1 }}>
+      <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 800, fontSize: "clamp(32px,9vw,42px)", color: "#F0743A", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
         {s.prefix}{display}
       </div>
       <div style={{ fontSize: 14, color: "#EDE5D8", marginTop: 8, opacity: .85 }}>{s.l}</div>
@@ -402,7 +491,7 @@ function NosotrosPreview({ go }) {
             opacity: seen ? 1 : 0, transition: "opacity .6s ease .4s",
           }}>Conocé más sobre nosotras</button>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "clamp(12px,3vw,18px)" }}>
           {STATS.map((s, i) => <StatCard key={s.l} s={s} i={i} />)}
         </div>
       </div>
@@ -447,7 +536,7 @@ function ServiciosPreview({ go }) {
         <RevealTitle color="#123C4D" eyebrowText="qué hacemos" eyebrowColor="#F0743A">
           Siete servicios para que tu marca conecte de verdad
         </RevealTitle>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 20, marginTop: 50 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(300px,100%),1fr))", gap: 20, marginTop: 50 }}>
           {SERVICES.map((s, i) => <ServiceCard key={s.n} s={s} i={i} />)}
         </div>
         <div style={{ textAlign: "center", marginTop: 50 }}>
@@ -459,7 +548,9 @@ function ServiciosPreview({ go }) {
 }
 
 function ServiceCard({ s, i }) {
-  const primeros = i < 3; // servicios 1, 2 y 3
+  const mobile = useIsMobile();
+  // en celular las tarjetas van una abajo de la otra: cada una entra sola, sin esperar a las demás
+  const primeros = !mobile && i < 3; // servicios 1, 2 y 3
   const [ref, seen] = useInView({ threshold: primeros ? 0.5 : 0.15 });
   const [hov, setHov] = useState(false);
   const [entro, setEntro] = useState(!primeros);
@@ -481,18 +572,20 @@ function ServiceCard({ s, i }) {
   return (
     <div
       ref={ref}
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => setHov(false)}
+      onMouseEnter={CAN_HOVER ? () => setHov(true) : undefined}
+      onMouseLeave={CAN_HOVER ? () => setHov(false) : undefined}
       style={{
         background: palette.bg, color: palette.fg,
         border: isBeige ? "1.5px solid rgba(18,60,77,.18)" : "none",
-        borderRadius: 20, padding: "34px 30px 30px", minHeight: 230,
+        borderRadius: 20, padding: mobile ? "28px 22px 24px" : "34px 30px 30px", minHeight: mobile ? 0 : 230,
         display: "flex", flexDirection: "column",
         opacity: seen ? 1 : 0,
         transform: seen
           ? (hov ? "translateY(-8px) scale(1.02)" : "none")
-          : (primeros ? "translateY(130px) scale(.8)" : "translateY(80px) scale(.85)"),
-        transition: primeros && !entro
+          : mobile ? "translateY(40px)" : (primeros ? "translateY(130px) scale(.8)" : "translateY(80px) scale(.85)"),
+        transition: mobile
+          ? "opacity .5s ease, transform .6s cubic-bezier(.22,1,.36,1)"
+          : primeros && !entro
           ? `opacity .5s ease ${demora}s, transform .9s cubic-bezier(.2,1.8,.4,1) ${demora}s`
           : seen
             ? `opacity .5s ease ${(i % 3) * 0.12}s, transform .7s cubic-bezier(.2,1.8,.4,1) ${(i % 3) * 0.12}s`
@@ -508,7 +601,7 @@ function ServiceCard({ s, i }) {
 }
 function CintaLogo({ c }) {
   return (
-    <div style={{
+    <div className="cinta-logo" style={{
       flexShrink: 0, width: 170, height: 90, borderRadius: 14, overflow: "hidden", marginRight: 24,
       background: LOGO_FONDO[c] || "#EDE5D8", border: "1.5px solid rgba(18,60,77,.12)",
       display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
@@ -555,7 +648,7 @@ function Resultados() {
         <RevealTitle color="#EDE5D8" eyebrowText="resultados y testimonios" eyebrowColor="#123C4D">
           Lo que dicen las marcas que ya hicieron clic
         </RevealTitle>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 22, marginTop: 50 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))", gap: 22, marginTop: 50 }}>
           {TESTIMONIALS.map((t, i) => <Testimonial key={i} t={t} i={i} />)}
         </div>
       </div>
@@ -566,12 +659,13 @@ function Resultados() {
 function Testimonial({ t, i }) {
   const [ref, seen] = useInView({ threshold: 0.15 });
   // entran deslizando alternado: impares desde la derecha, pares desde la izquierda
+  const mobile = useIsMobile();
   const fromX = i % 2 === 0 ? -40 : 40;
   return (
     <div ref={ref} style={{
-      background: "#EDE5D8", color: "#123C4D", borderRadius: 22, padding: "30px 28px",
-      opacity: seen ? 1 : 0, transform: seen ? "none" : `translateX(${fromX}px)`,
-      transition: `opacity .6s ease ${i * 0.12}s, transform .6s cubic-bezier(.22,1,.36,1) ${i * 0.12}s`,
+      background: "#EDE5D8", color: "#123C4D", borderRadius: 22, padding: mobile ? "26px 22px" : "30px 28px",
+      opacity: seen ? 1 : 0, transform: seen ? "none" : (mobile ? "translateY(30px)" : `translateX(${fromX}px)`),
+      transition: `opacity .6s ease ${mobile ? 0 : i * 0.12}s, transform .6s cubic-bezier(.22,1,.36,1) ${mobile ? 0 : i * 0.12}s`,
     }}>
       <div style={{ display: "inline-block", background: "#F0743A", color: "#EDE5D8", fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 999, marginBottom: 16 }}>{t.tag}</div>
       <p style={{ fontSize: 16, lineHeight: 1.6, fontStyle: "italic" }}>“{t.txt}”</p>
@@ -667,6 +761,7 @@ function ContactoWhatsApp() {
               background: "#25D366", color: "#FFFFFF", fontFamily: "'Poppins',sans-serif",
               fontWeight: 700, fontSize: 17, cursor: "pointer", alignSelf: "flex-start",
             }}
+            className="btn-full-mobile"
           >
             Pedí tu servicio por WhatsApp
           </button>
@@ -719,7 +814,8 @@ function ServiciosPage({ go }) {
 }
 
 function ServiceStripe({ s, i }) {
-  const [ref, seen] = useInView({ threshold: 0.25 });
+  const [ref, seen] = useInView({ threshold: 0.15 });
+  const mobile = useIsMobile();
   const reversed = i % 2 === 1;
   const bg = i % 2 === 0 ? "#EDE5D8" : "#FFFFFF";
   const fg = "#123C4D";
@@ -733,10 +829,10 @@ function ServiceStripe({ s, i }) {
         {/* texto */}
         <div style={{
           direction: "ltr",
-          opacity: seen ? 1 : 0, transform: seen ? "none" : `translateX(${reversed ? 30 : -30}px)`,
+          opacity: seen ? 1 : 0, transform: seen ? "none" : (mobile ? "translateY(24px)" : `translateX(${reversed ? 30 : -30}px)`),
           transition: "opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1)",
         }}>
-          <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 800, fontSize: 60, color: "#F0743A", lineHeight: 1, opacity: .25 }}>{s.n}</div>
+          <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 800, fontSize: "clamp(44px,12vw,60px)", color: "#F0743A", lineHeight: 1, opacity: .25 }}>{s.n}</div>
           <h2 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: "clamp(26px,3.5vw,40px)", lineHeight: 1.1, letterSpacing: "-.01em", margin: "6px 0 18px" }}>{s.t}</h2>
           <p style={{ fontSize: 17, lineHeight: 1.6, maxWidth: 480, opacity: .88 }}>{s.d}</p>
           <a href={waLink(`Hola Clic Creativo, me interesa el servicio de ${s.t}`)} target="_blank" rel="noreferrer"
@@ -771,9 +867,9 @@ function ImgPlaceholder({ s }) {
       display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: (s.src || s.yt) ? 0 : 24,
     }}>
       {s.yt
-        ? <iframe src={`https://www.youtube.com/embed/${s.yt}`} title={s.t} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen style={{ width: "100%", height: "100%", border: "none", display: "block" }} />
+        ? <iframe loading="lazy" src={`https://www.youtube.com/embed/${s.yt}`} title={s.t} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen style={{ width: "100%", height: "100%", border: "none", display: "block" }} />
         : s.src
-        ? <img src={s.src} alt={s.t} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+        ? <img src={s.src} alt={s.t} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
         : (<>
             {isVideo && (
               <div style={{ position: "absolute", top: 14, left: 14, background: "#F0743A", color: "#EDE5D8", fontSize: 12, fontWeight: 700, padding: "5px 12px", borderRadius: 999 }}>▶ VIDEO</div>
@@ -814,7 +910,7 @@ function ClientesPage({ go }) {
           <RevealTitle color="#EDE5D8" eyebrowText="resultados y testimonios" eyebrowColor="#F0743A">
             Lo que dicen las marcas que ya hicieron clic
           </RevealTitle>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 22, marginTop: 50 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))", gap: 22, marginTop: 50 }}>
             {TESTIMONIALS.map((t, i) => <Testimonial key={i} t={t} i={i} />)}
           </div>
         </div>
@@ -835,7 +931,7 @@ function ClientesGrid() {
   return (
     <section style={{ background: "#EDE5D8", padding: "clamp(60px,9vw,100px) clamp(18px,6vw,90px)" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 18 }}>
+        <div className="logos-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 18 }}>
           {CLIENTS.map((c, i) => <ClientLogo key={c} c={c} i={i} />)}
         </div>
         <p style={{ marginTop: 26, fontSize: 14, color: "#123C4D", opacity: .55 }}>* </p>
@@ -921,7 +1017,7 @@ const LOGO_ZOOM = {
 const LOGO_FONDO = { 
 };
 
-const LOGO_EXTS = ["", ".png", ".jpg", ".jpeg", ".svg", ".webp", ".PNG", ".JPG", ".JPEG"];
+const LOGO_EXTS = [".png", "", ".jpg", ".jpeg", ".svg", ".webp", ".PNG", ".JPG", ".JPEG"];
 
 function logoSrcs(base) {
   if (!base) return [];
@@ -941,6 +1037,8 @@ function LogoImagen({ c, maxW, maxH }) {
       key={srcs[intento]}
       src={srcs[intento]}
       alt={c}
+      loading="lazy"
+      decoding="async"
       onError={() => setIntento((n) => n + 1)}
       style={{
         maxWidth: maxW, maxHeight: maxH, objectFit: "contain", display: "block",
@@ -954,14 +1052,22 @@ function ClientLogo({ c, i }) {
   const [ref, seen] = useInView({ threshold: 0.1 });
   const [hov, setHov] = useState(false);
   const [open, setOpen] = useState(false);
+  // con la ficha abierta, la página de atrás no se mueve; se cierra con Esc
+  useEffect(() => {
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", esc);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", esc); };
+  }, [open]);
 
   return (
     <>
       <div
         ref={ref}
         onClick={() => setOpen(true)}
-        onMouseEnter={() => setHov(true)}
-        onMouseLeave={() => setHov(false)}
+        onMouseEnter={CAN_HOVER ? () => setHov(true) : undefined}
+        onMouseLeave={CAN_HOVER ? () => setHov(false) : undefined}
         title={c}
         style={{
           aspectRatio: "1 / 1", borderRadius: 16, background: LOGO_FONDO[c] || "#FFFFFF",
@@ -978,8 +1084,8 @@ function ClientLogo({ c, i }) {
       </div>
       {open && (
         <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, background: "rgba(18,60,77,.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, zIndex: 100 }}>
-                    <div onClick={(e) => e.stopPropagation()} style={{ background: "#EDE5D8", borderRadius: 20, maxWidth: 460, width: "100%", maxHeight: "85vh", overflowY: "auto", padding: 32, position: "relative", textAlign: "left" }}>
-            <button onClick={() => setOpen(false)} style={{ position: "absolute", top: 14, right: 18, border: "none", background: "transparent", fontSize: 26, cursor: "pointer", color: "#123C4D", lineHeight: 1 }}>×</button>
+                    <div onClick={(e) => e.stopPropagation()} style={{ background: "#EDE5D8", borderRadius: 20, maxWidth: 460, width: "100%", maxHeight: "85vh", overflowY: "auto", overscrollBehavior: "contain", padding: "clamp(24px,6vw,32px)", position: "relative", textAlign: "left", animation: "popIn .25s cubic-bezier(.22,1,.36,1) both" }}>
+            <button onClick={() => setOpen(false)} aria-label="Cerrar" style={{ position: "absolute", top: 6, right: 6, width: 44, height: 44, border: "none", background: "transparent", fontSize: 28, cursor: "pointer", color: "#123C4D", lineHeight: 1 }}>×</button>
             <div style={{ height: 70, marginBottom: 18, display: "flex", alignItems: "center", overflow: "hidden" }}>
               <LogoImagen c={c} maxW={130} maxH={70} />
             </div>
@@ -1089,6 +1195,13 @@ const FOUNDER_BIOS = {
 function NosotrosFundadoras() {
   const [abierta, setAbierta] = useState(null);
   const bio = abierta ? FOUNDER_BIOS[abierta] : null;
+  const bioRef = useRef(null);
+  // en celular el perfil aparece abajo de las fotos: lo llevamos a la vista
+  useEffect(() => {
+    if (!abierta || !bioRef.current || !window.matchMedia(MOBILE_Q).matches) return;
+    const t = setTimeout(() => bioRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    return () => clearTimeout(t);
+  }, [abierta]);
 
   const bloque = (titulo, texto) => (
     <div>
@@ -1125,11 +1238,11 @@ function NosotrosFundadoras() {
         </div>
 
         {bio && (
-          <div style={{ maxWidth: 880, margin: "60px auto 0", paddingTop: 40, borderTop: "2px solid #123C4D" }}>
+          <div ref={bioRef} style={{ scrollMarginTop: 90, animation: "fadeIn .4s ease both", maxWidth: 880, margin: "60px auto 0", paddingTop: 40, borderTop: "2px solid #123C4D" }}>
             <h3 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 800, fontSize: "clamp(28px,5vw,42px)", letterSpacing: "-.02em", margin: "0 0 32px" }}>
               {abierta}
             </h3>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "28px 48px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px,100%), 1fr))", gap: "28px 48px" }}>
               {bloque("Quién es", bio.quien)}
               {bloque("Qué hace en la agencia", bio.agencia)}
               {bloque("Fuera del trabajo", bio.fuera)}
@@ -1153,7 +1266,7 @@ function FounderCard({ f, i }) {
   const esFoto = f.img && f.img.startsWith("/");
   return (
     <div ref={ref} style={{
-      display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", width: 280,
+      display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", width: "min(280px, 80vw)",
       opacity: seen ? 1 : 0, transform: seen ? "none" : "translateY(24px)",
       transition: `opacity .6s ease ${i * 0.12}s, transform .6s cubic-bezier(.22,1,.36,1) ${i * 0.12}s`,
     }}>
@@ -1166,7 +1279,7 @@ function FounderCard({ f, i }) {
         fontSize: 13, fontWeight: 600, lineHeight: 1.3,
       }}>
         {esFoto
-          ? <img src={f.img} alt={f.name} style={{ width: "100%", height: "auto", display: "block" }} />
+          ? <img src={f.img} alt={f.name} loading="lazy" decoding="async" style={{ width: "100%", height: "auto", display: "block" }} />
           : <span style={{ padding: 16 }}>{f.img}</span>}
       </div>
       <h3 style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 24, margin: "20px 0 0" }}>{f.name}</h3>
@@ -1227,16 +1340,22 @@ const btnGhostLight = { background: "transparent", color: "#EDE5D8", border: "1.
 function StyleTag() {
   return (
     <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap');
       * { box-sizing: border-box; }
-      body { margin: 0; }
-      html { scroll-behavior: smooth; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+      body { margin: 0; background: #EDE5D8; -webkit-font-smoothing: antialiased; }
+      /* evita que la página se corra de costado en el celular */
+      html, body { overflow-x: hidden; }
+      @supports (overflow: clip) { html, body { overflow-x: clip; } }
+      button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+      img { max-width: 100%; }
+      section[id], div[id] { scroll-margin-top: 70px; }
       @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
-            @keyframes tilt3d { 0%,100% { transform: rotateX(18deg) rotateY(-26deg); } 50% { transform: rotateX(-16deg) rotateY(26deg); } }
-      .tilt3d { animation: tilt3d 6s ease-in-out infinite; transform-style: preserve-3d; }
+      @keyframes popIn { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+      @keyframes tilt3d { 0%,100% { transform: rotateX(18deg) rotateY(-26deg); } 50% { transform: rotateX(-16deg) rotateY(26deg); } }
+      .tilt3d { animation: tilt3d 6s ease-in-out infinite; transform-style: preserve-3d; will-change: transform; }
       @keyframes marqueeRight {
-        0% { transform: translateX(-50%); }
-        100% { transform: translateX(0); }
+        0% { transform: translate3d(-50%,0,0); }
+        100% { transform: translate3d(0,0,0); }
       }
       .marquee-track.to-right { animation: marqueeRight 40s linear infinite; }
       .pulse { animation: pulse 2s infinite; }
@@ -1245,14 +1364,26 @@ function StyleTag() {
         50% { transform: scale(1.03); box-shadow: 0 0 0 14px rgba(240,116,58,0); }
       }
       a { transition: opacity .2s; }
-      a:hover { opacity: .82; }
+      @media (hover: hover) { a:hover { opacity: .82; } }
+      /* alto real de pantalla en celulares (sin el salto de la barra del navegador) */
+      @supports (min-height: 100svh) { .hero { min-height: 100svh !important; } }
       @media (max-width: 760px) {
-        .grid-2 { grid-template-columns: 1fr !important; }
+        .grid-2 { grid-template-columns: 1fr !important; gap: 40px !important; }
         .nav-desktop { display: none !important; }
+        .nav-mobile-btn { display: inline-flex !important; }
         .valor-row { grid-template-columns: 1fr !important; gap: 6px !important; }
+        .valor-row h3 { min-width: 0 !important; }
+        .hero-btns { flex-direction: column; align-items: stretch; max-width: 360px; }
+        .hero-btns > * { text-align: center; }
+        .btn-full-mobile { align-self: stretch !important; }
+        .logos-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+        .cinta-logo { width: 130px !important; height: 72px !important; margin-right: 14px !important; }
+        .marquee-track.to-right { animation-duration: 32s; }
       }
+      @media (min-width: 761px) { .nav-mobile-panel { display: none !important; } }
       @media (prefers-reduced-motion: reduce) {
         * { animation: none !important; transition: none !important; }
+        html { scroll-behavior: auto; }
       }
     `}</style>
   );
