@@ -158,7 +158,7 @@ const CLIENTS = [
   "Parador Corona", "ARG Carpas", "GEG Servicios", "Peñón del Águila",
   "Plug & Play", "Wabi Sabi", "Belle Pur", "Aurae Centro Holístico",
   "Session Pro", "Quintana House", "Black Pear", "Beable",
-  "GR Consultora", "Nutricionista Gabriela Badías", "Doble Pe", "Agencia LJ",
+  "GR Consultora", "Doble Pe", "Agencia LJ",
   "RETO Fuera de Ruta", "Sumar Ingeniería",
 ];
 
@@ -903,7 +903,6 @@ const CLIENT_INFO = {
   "Black Pear": `Reconocido club nocturno y espacio de eventos en San Juan. Se destaca por su propuesta de entretenimiento, con fiestas, eventos y una programación orientada al público joven.`,
   "Beable": `Tienda de moda circular y sustentable que promueve un consumo de prendas más consciente, apostando por la reutilización y la sustentabilidad.`,
   "GR Consultora": `Consultora enfocada en la gestión del talento humano. Selección de personal, reclutamiento y asesoramiento en recursos humanos para optimizar equipos de trabajo.`,
-  "Nutricionista Gabriela Badías": `Solución integral de alimentación saludable en San Juan. Combina la consulta nutricional profesional con planes alimenticios personalizados y la entrega de viandas a domicilio.`,
   "Doble Pe": `Empresa de Villa La Angostura especializada en trabajos en altura, limpieza de vidrios y colocación de sistemas de anclaje, con foco en seguridad, precisión y soluciones profesionales.`,
   "Agencia LJ": `Agencia de marketing digital con presencia en Mendoza y Miami, especializada en potenciar las ventas de sus clientes mediante publicidad online, sistemas de gestión (CRM) y automatización con inteligencia artificial.`,   "Sumar Ingeniería": `Agrupación de la Facultad de Ingeniería de la Universidad Nacional de San Juan.`,
   "RETO Fuera de Ruta": `Propuesta de experiencias 4x4 en San Juan que invita a descubrir paisajes y rincones de la provincia a través de recorridos todoterreno. Ofrece aventuras únicas para disfrutar en familia o con amigos, combinando naturaleza, adrenalina y turismo en experiencias fuera de lo convencional.
