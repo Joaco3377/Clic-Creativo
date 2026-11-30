@@ -131,14 +131,14 @@ const FOUNDERS = [
   { name: "Clara Avellaneda", role: "Cofundadora · Contenido & Producción", img: "/Clari.jpg" },
 ];
 
-const MISION = "Conectar marcas con personas a través de ideas creativas ejecutadas con precisión profesional — en redes sociales, contenido, campañas y producción audiovisual.";
+const MISION = "Conectar marcas con personas a través de ideas creativas ejecutadas con precisión profesional en redes sociales, contenido, campañas y producción audiovisual.";
 
 const VALORES = [
-  { t: "Creatividad con propósito", d: "Cada idea busca un objetivo, no solo llamar la atención." },
-  { t: "Acompañamiento real", d: "Estamos con vos en cada etapa, con seguimiento constante y comunicación directa, no solo entrega de reportes." },
+  { t: "Creatividad con propósito", d: "Cada idea busca un objetivo real." },
+  { t: "Acompañamiento real", d: "Estamos con vos en cada etapa, con seguimiento constante y comunicación directa." },
   { t: "Resultados que impulsan", d: "Cada acción se mide contra un objetivo de negocio, no solo de likes." },
-  { t: "Diferenciación", d: "Te ayudamos a construir una marca que se distinga de tu competencia, no una plantilla más." },
-  { t: "Conexión genuina", d: "El fin último de todo lo anterior: que tu marca haga clic con las personas correctas." },
+  { t: "Diferenciación", d: "Te ayudamos a construir una marca que se distinga de tu competencia." },
+  { t: "Conexión genuina", d: " Nuestro proposito principal: que tu marca haga clic con las personas correctas." },
 ];
 
 const SERVICES = [
@@ -165,7 +165,7 @@ const CLIENTS = [
 const TESTIMONIALS = [
   { tag: "cobertura de evento", txt: "Chicas, ¿cómo andan? Quería agradecerles por el laburo que hicieron ayer, ¡me encantaron las fotos y los videos! Y gracias también por la buena onda y la predisposición.", who: "Cliente — Cobertura" },
   { tag: "gestión de redes", txt: "Se está re notando el laburo de todas, estamos teniendo muchísimas devoluciones positivas de la gente y eso es re lindo. Además se empezó a mover mucho y ya están saliendo presupuestos nuevos.", who: "Nani — Redes sociales" },
-  { tag: "análisis de experiencia", txt: "Nos ayudaron a ver cosas que no veíamos de puertas adentro. El informe fue clarísimo y con acciones concretas, no solo diagnóstico.", who: "Cliente — Análisis CX" },
+  { tag: "creación de contenido", txt: "Bueno, chicas no quiero dejar de darles las gracias por el trabajazo que han hecho, estamos completamente satisfechos con el trabajo, la verdad súper recomendable!", who: "Álvaro" },
 ];
 
 const STATS = [
@@ -445,7 +445,7 @@ function ServiciosPreview({ go }) {
     <section id="servicios" style={{ background: "#EDE5D8", padding: "clamp(70px,10vw,130px) clamp(18px,6vw,90px)" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto" }}>
         <RevealTitle color="#123C4D" eyebrowText="qué hacemos" eyebrowColor="#F0743A">
-          Ocho servicios para que tu marca conecte de verdad
+          Siete servicios para que tu marca conecte de verdad
         </RevealTitle>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 20, marginTop: 50 }}>
           {SERVICES.map((s, i) => <ServiceCard key={s.n} s={s} i={i} />)}
