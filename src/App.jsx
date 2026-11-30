@@ -121,7 +121,7 @@ function RevealTitle({ children, color = "#123C4D", eyebrowText, eyebrowColor })
   );
 }
 
-const NAV = ["Nosotras", "Servicios", "Clientes", "Resultados", "Contacto"];
+const NAV = ["Nosotros", "Servicios", "Clientes", "Resultados", "Contacto"];
 
 const WHATSAPP = "5492646608412"; // 264 660 8412
 const waLink = (msg) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
@@ -245,7 +245,7 @@ function Intro({ onEnter }) {
 
 /* ===================== SITE (router simple) ===================== */
 function Site() {
-  const [route, setRoute] = useState("home"); // "home" | "servicios" | "nosotras" | "clientes"
+  const [route, setRoute] = useState("home"); // "home" | "servicios" | "nosotros" | "clientes"
   useEffect(() => { window.scrollTo(0, 0); }, [route]);
   return (
     <div style={{ animation: "fadeIn .6s ease both" }}>
@@ -253,7 +253,7 @@ function Site() {
       {route === "home" && (
         <>
           <Hero go={setRoute} />
-          <NosotrasPreview go={setRoute} />
+          <NosotrosPreview go={setRoute} />
           <Concepto />
           <ServiciosPreview go={setRoute} />
           <MarcasCinta go={setRoute} />
@@ -262,7 +262,7 @@ function Site() {
         </>
       )}
       {route === "servicios" && <ServiciosPage go={setRoute} />}
-      {route === "nosotras" && <NosotrosPage go={setRoute} />}
+      {route === "nosotros" && <NosotrosPage go={setRoute} />}
       {route === "clientes" && <ClientesPage go={setRoute} />}
       <Footer go={setRoute} />
     </div>
@@ -377,10 +377,10 @@ function StatCard({ s, i }) {
   );
 }
 
-function NosotrasPreview({ go }) {
+function NosotrosPreview({ go }) {
   const [ref, seen] = useInView();
   return (
-    <section id="nosotras" ref={ref} style={{ background: "#F0743A", color: "#EDE5D8", padding: "clamp(70px,10vw,130px) clamp(18px,6vw,90px)" }}>
+    <section id="nosotros" ref={ref} style={{ background: "#F0743A", color: "#EDE5D8", padding: "clamp(70px,10vw,130px) clamp(18px,6vw,90px)" }}>
       <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "center" }} className="grid-2">
         <div>
           <RevealTitle color="#EDE5D8" eyebrowText="quiénes somos" eyebrowColor="#123C4D">
